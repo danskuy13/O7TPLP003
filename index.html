@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Online Pemrograman Web</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Animasi transisi yang halus */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-container" class="w-full max-w-4xl bg-white rounded-xl shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
+        
+        <!-- Header Aplikasi -->
+        <header class="bg-indigo-600 text-white p-6 text-center shadow-md z-10">
+            <h1 class="text-2xl md:text-3xl font-bold">Ujian Pemrograman Web</h1>
+            <p class="text-indigo-200 mt-2 text-sm md:text-base">Evaluasi Pengetahuan Dasar Web (HTML, CSS, JS, PHP)</p>
+        </header>
+
+        <!-- Area Konten Utama yang bisa di-scroll -->
+        <div id="main-content" class="p-6 md:p-8 flex-1 overflow-y-auto">
+            
+            <!-- SECTION 1: Form Identitas -->
+            <div id="identity-section" class="fade-in max-w-md mx-auto mt-8">
+                <h2 class="text-xl font-semibold mb-6 text-center text-gray-700">Silakan Lengkapi Data Diri Anda</h2>
+                <form id="identity-form" class="space-y-5">
+                    <div>
+                        <label for="nama" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="nama" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Masukkan nama lengkap">
+                    </div>
+                    <div>
+                        <label for="nim" class="block text-sm font-medium text-gray-700 mb-1">NIM (Nomor Induk Mahasiswa)</label>
+                        <input type="text" id="nim" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Contoh: 12345678">
+                    </div>
+                    <div>
+                        <label for="kelas" class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+                        <input type="text" id="kelas" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Contoh: TI-3A">
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md mt-6">
+                        Mulai Ujian
+                    </button>
+                </form>
+            </div>
+
+            <!-- SECTION 2: Area Ujian -->
+            <div id="quiz-section" class="hidden fade-in pb-20">
+                <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-200 sticky top-0 bg-white z-10 pt-2">
+                    <div id="user-info-display" class="text-sm font-medium text-gray-600"></div>
+                    <div class="text-indigo-600 font-bold bg-indigo-50 px-3 py-1 rounded-full">
+                        Soal <span id="current-question-num">1</span> dari <span id="total-questions">50</span>
+                    </div>
+                </div>
+
+                <div id="question-container" class="mb-8">
+                    <h3 id="question-text" class="text-lg md:text-xl font-medium text-gray-800 mb-6 leading-relaxed"></h3>
+                    <div id="options-container" class="space-y-3">
+                        <!-- Opsi jawaban akan di-render di sini oleh JavaScript -->
+                    </div>
+                </div>
+
+                <div class="flex justify-between mt-8">
+                    <button id="prev-btn" class="px-5 py-2 rounded-lg font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 transition hidden disabled:opacity-50 disabled:cursor-not-allowed">
+                        Sebelumnya
+                    </button>
+                    <button id="next-btn" class="px-5 py-2 rounded-lg font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition ml-auto disabled:opacity-50 disabled:cursor-not-allowed">
+                        Selanjutnya
+                    </button>
+                    <button id="submit-btn" class="px-5 py-2 rounded-lg font-bold text-white bg-green-600 hover:bg-green-700 transition ml-auto hidden shadow-md">
+                        Selesai & Kumpulkan
+                    </button>
+                </div>
+                
+                <!-- Navigasi Nomor Soal -->
+                <div class="mt-10 pt-6 border-t border-gray-200">
+                    <h4 class="text-sm font-medium text-gray-500 mb-3 text-center">Navigasi Soal</h4>
+                    <div id="question-nav" class="flex flex-wrap justify-center gap-2 max-h-32 overflow-y-auto p-2">
+                        <!-- Tombol navigasi nomor soal akan di-render di sini -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: Hasil Ujian -->
+            <div id="result-section" class="hidden fade-in text-center py-8">
+                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Ujian Selesai!</h2>
+                <p id="result-user-info" class="text-gray-600 mb-8"></p>
+                
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 inline-block shadow-sm mb-8 w-full max-w-md">
+                    <p class="text-sm text-gray-500 uppercase tracking-wide font-semibold mb-1">Skor Akhir Anda</p>
+                    <div class="text-6xl font-black text-indigo-600 mb-2" id="final-score">0</div>
+                    <p class="text-gray-600" id="score-details">Benar: 0 | Salah: 0</p>
+                </div>
+
+                <div class="space-y-4 max-w-md mx-auto">
+                    <button id="review-btn" class="w-full px-6 py-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-semibold rounded-lg transition">
+                        Lihat Pembahasan
+                    </button>
+                    <button onclick="location.reload()" class="w-full px-6 py-3 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-lg transition">
+                        Ulangi Ujian
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION 4: Pembahasan -->
+            <div id="review-section" class="hidden fade-in pb-10">
+                <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-200 sticky top-0 bg-white z-10 pt-2">
+                    <h2 class="text-xl font-bold text-gray-800">Pembahasan Jawaban</h2>
+                    <button id="back-to-result-btn" class="text-indigo-600 hover:text-indigo-800 font-medium text-sm">
+                        &larr; Kembali ke Hasil
+                    </button>
+                </div>
+                <div id="review-container" class="space-y-8">
+                    <!-- Konten pembahasan akan di-render di sini -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Data Soal (50 Soal)
+        const questions = [
+            // HTML Basics
+            {
+                question: "Apa kepanjangan dari HTML?",
+                options: ["Hyper Text Markup Language", "High Text Markup Language", "Hyper Tabular Markup Language", "None of these"],
+                answer: 0
+            },
+            {
+                question: "Tag HTML mana yang digunakan untuk membuat judul paling besar?",
+                options: ["<heading>", "<h6>", "<h1>", "<head>"],
+                answer: 2
+            },
+            {
+                question: "Apa fungsi tag <br> dalam HTML?",
+                options: ["Membuat garis horizontal", "Membuat baris baru (line break)", "Menebalkan teks", "Membuat paragraf baru"],
+                answer: 1
+            },
+            {
+                question: "Tag yang digunakan untuk membuat daftar bernomor (ordered list) adalah?",
+                options: ["<ul>", "<dl>", "<list>", "<ol>"],
+                answer: 3
+            },
+            {
+                question: "Atribut mana yang digunakan untuk menentukan URL tujuan pada sebuah tautan (link)?",
+                options: ["src", "link", "href", "url"],
+                answer: 2
+            },
+            {
+                question: "Karakter apa yang digunakan untuk mengakhiri tag HTML?",
+                options: ["<", "^", "/", "*"],
+                answer: 2
+            },
+            {
+                question: "Tag mana yang digunakan untuk menyisipkan gambar pada halaman web?",
+                options: ["<image>", "<img>", "<pic>", "<src>"],
+                answer: 1
+            },
+            {
+                question: "Elemen HTML <title> harus diletakkan di dalam tag apa?",
+                options: ["<body>", "<head>", "<footer>", "<div>"],
+                answer: 1
+            },
+            {
+                question: "Tag untuk membuat tabel dasar di HTML terdiri dari?",
+                options: ["<table>, <tr>, <td>", "<table>, <head>, <body>", "<table>, <row>, <cell>", "<thead>, <tbody>, <tfoot>"],
+                answer: 0
+            },
+            {
+                question: "Bagaimana cara membuat komentar di HTML?",
+                options: ["// Ini komentar", "/* Ini komentar */", "<!-- Ini komentar -->", "' Ini komentar"],
+                answer: 2
+            },
+            // CSS Basics
+            {
+                question: "Apa kepanjangan dari CSS?",
+                options: ["Computer Style Sheets", "Cascading Style Sheets", "Creative Style Sheets", "Colorful Style Sheets"],
+                answer: 1
+            },
+            {
+                question: "Tag HTML mana yang digunakan untuk memuat file CSS eksternal?",
+                options: ["<style>", "<script>", "<css>", "<link>"],
+                answer: 3
+            },
+            {
+                question: "Properti CSS mana yang digunakan untuk mengubah warna latar belakang?",
+                options: ["color", "bgcolor", "background-color", "background"],
+                answer: 2
+            },
+            {
+                question: "Bagaimana cara memilih elemen dengan id 'header' di CSS?",
+                options: [".header", "#header", "*header", "header"],
+                answer: 1
+            },
+            {
+                question: "Bagaimana cara memilih semua elemen dengan class 'menu' di CSS?",
+                options: ["#menu", ".menu", "menu", "*menu"],
+                answer: 1
+            },
+            {
+                question: "Properti CSS untuk mengubah warna teks adalah?",
+                options: ["text-color", "font-color", "color", "textColor"],
+                answer: 2
+            },
+            {
+                question: "Nilai default dari properti 'position' di CSS adalah?",
+                options: ["relative", "fixed", "absolute", "static"],
+                answer: 3
+            },
+            {
+                question: "Bagaimana cara membuat teks menjadi tebal (bold) menggunakan CSS?",
+                options: ["font: bold;", "font-weight: bold;", "text-decoration: bold;", "font-style: bold;"],
+                answer: 1
+            },
+            {
+                question: "Properti untuk mengatur jarak elemen ke sisi sebelah dalam (dalam border) adalah?",
+                options: ["margin", "spacing", "padding", "border-spacing"],
+                answer: 2
+            },
+            {
+                question: "Manakah cara penulisan komentar yang benar di CSS?",
+                options: ["// Komentar", "/* Komentar */", "<!-- Komentar -->", "' Komentar"],
+                answer: 1
+            },
+            // JavaScript Basics
+            {
+                question: "Di dalam tag HTML mana kita menuliskan kode JavaScript?",
+                options: ["<javascript>", "<scripting>", "<js>", "<script>"],
+                answer: 3
+            },
+            {
+                question: "Dimana tempat yang benar untuk meletakkan tag <script>?",
+                options: ["Di bagian <head>", "Di bagian akhir <body>", "Bisa di <head> atau <body>", "Hanya di <title>"],
+                answer: 2
+            },
+            {
+                question: "Bagaimana sintaks yang benar untuk menulis 'Hello World' di alert box?",
+                options: ["alert('Hello World');", "msgBox('Hello World');", "msg('Hello World');", "alertBox('Hello World');"],
+                answer: 0
+            },
+            {
+                question: "Bagaimana cara membuat fungsi bernama 'myFunction' di JavaScript?",
+                options: ["function:myFunction()", "function myFunction()", "create myFunction()", "def myFunction()"],
+                answer: 1
+            },
+            {
+                question: "Bagaimana memanggil fungsi bernama 'myFunction'?",
+                options: ["call myFunction()", "call function myFunction()", "myFunction()", "execute myFunction()"],
+                answer: 2
+            },
+            {
+                question: "Pernyataan 'if' yang benar di JavaScript adalah?",
+                options: ["if i = 5 then", "if i == 5 then", "if (i == 5)", "if i = 5"],
+                answer: 2
+            },
+            {
+                question: "Bagaimana cara menulis komentar satu baris di JavaScript?",
+                options: ["<!-- Komentar -->", "/* Komentar */", "// Komentar", "' Komentar"],
+                answer: 2
+            },
+            {
+                question: "Cara mendeklarasikan variabel di JavaScript modern adalah dengan kata kunci?",
+                options: ["var, let, const", "v, l, c", "variable, let, constant", "int, string, bool"],
+                answer: 0
+            },
+            {
+                question: "Apa output dari `typeof '10'` di JavaScript?",
+                options: ["number", "string", "boolean", "undefined"],
+                answer: 1
+            },
+            {
+                question: "Metode array apa yang digunakan untuk menambah elemen di akhir array?",
+                options: ["pop()", "push()", "shift()", "unshift()"],
+                answer: 1
+            },
+            // PHP Basics
+            {
+                question: "Apa kepanjangan dari PHP?",
+                options: ["Private Home Page", "Personal Hypertext Processor", "PHP: Hypertext Preprocessor", "Preprocessor Home Page"],
+                answer: 2
+            },
+            {
+                question: "Script PHP harus diapit oleh tag apa?",
+                options: ["<php>...</php>", "<?php...?>", "<script>...<\/script>", "<&...&>"],
+                answer: 1
+            },
+            {
+                question: "Bagaimana cara menampilkan teks di PHP?",
+                options: ["echo 'Teks';", "document.write('Teks');", "print_r('Teks');", "console.log('Teks');"],
+                answer: 0
+            },
+            {
+                question: "Setiap variabel dalam PHP diawali dengan simbol apa?",
+                options: ["&", "!", "$", "%"],
+                answer: 2
+            },
+            {
+                question: "Bagaimana cara mengakhiri setiap baris perintah di PHP?",
+                options: ["Titik (.)", "Koma (,)", "Titik dua (:)", "Titik koma (;)"],
+                answer: 3
+            },
+            {
+                question: "Variabel superglobal di PHP yang digunakan untuk mengumpulkan data dari form HTML (method='POST') adalah?",
+                options: ["$_GET", "$_POST", "$_REQUEST", "$_FORM"],
+                answer: 1
+            },
+            {
+                question: "Fungsi PHP untuk menghubungkan script dengan database MySQL adalah?",
+                options: ["mysql_connect()", "mysqli_connect()", "db_connect()", "connect_mysql()"],
+                answer: 1
+            },
+            {
+                question: "Bagaimana cara membuat komentar multi-baris di PHP?",
+                options: ["/* Komentar */", "// Komentar", "<!-- Komentar -->", "# Komentar"],
+                answer: 0
+            },
+            {
+                question: "Tipe data mana yang BUKAN tipe data dasar di PHP?",
+                options: ["String", "Integer", "Boolean", "Character"],
+                answer: 3
+            },
+            {
+                question: "Fungsi PHP mana yang digunakan untuk mengetahui panjang sebuah string?",
+                options: ["str_length()", "strlen()", "length()", "count()"],
+                answer: 1
+            },
+            // Advanced & Mixed Web Concepts
+            {
+                question: "Apa tujuan utama dari Atribut 'alt' pada tag <img>?",
+                options: ["Memberikan judul gambar", "Memberikan teks alternatif jika gambar gagal dimuat", "Mengatur ukuran gambar", "Membuat gambar menjadi link"],
+                answer: 1
+            },
+            {
+                question: "Metode HTTP mana yang biasanya digunakan untuk mengirim data sensitif seperti password dari form?",
+                options: ["GET", "POST", "PUT", "DELETE"],
+                answer: 1
+            },
+            {
+                question: "Dalam konsep Box Model CSS, urutan dari dalam ke luar adalah?",
+                options: ["Content, Padding, Border, Margin", "Content, Margin, Border, Padding", "Margin, Border, Padding, Content", "Padding, Content, Margin, Border"],
+                answer: 0
+            },
+            {
+                question: "Apa kegunaan fungsi 'document.getElementById()' di JavaScript?",
+                options: ["Memilih banyak elemen", "Memilih elemen berdasarkan nama class", "Memilih satu elemen spesifik berdasarkan ID-nya", "Membuat elemen HTML baru"],
+                answer: 2
+            },
+            {
+                question: "Apa fungsi `session_start()` di PHP?",
+                options: ["Mengakhiri sesi", "Memulai atau melanjutkan sesi", "Menghapus semua variabel sesi", "Menyimpan data ke database"],
+                answer: 1
+            },
+            {
+                question: "Framework CSS populer yang menggunakan sistem grid 12 kolom adalah?",
+                options: ["React", "Angular", "Bootstrap", "Vue"],
+                answer: 2
+            },
+            {
+                question: "Apa kepanjangan dari SQL?",
+                options: ["Structured Query Language", "Strong Question Language", "Structured Question Language", "Simple Query Language"],
+                answer: 0
+            },
+            {
+                question: "Perintah SQL untuk mengambil data dari database adalah?",
+                options: ["EXTRACT", "PULL", "SELECT", "GET"],
+                answer: 2
+            },
+            {
+                question: "Dalam arsitektur Client-Server untuk web, Browser bertindak sebagai?",
+                options: ["Server", "Database", "Client", "Middleware"],
+                answer: 2
+            },
+            {
+                question: "Format data ringan yang sering digunakan untuk pertukaran data antara client dan server (menggantikan XML) adalah?",
+                options: ["HTML", "CSV", "YAML", "JSON"],
+                answer: 3
+            }
+        ];
+
+        // State Variabel
+        let currentUser = {
+            nama: '',
+            nim: '',
+            kelas: ''
+        };
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        
+        // DOM Elements
+        const identitySection = document.getElementById('identity-section');
+        const quizSection = document.getElementById('quiz-section');
+        const resultSection = document.getElementById('result-section');
+        const reviewSection = document.getElementById('review-section');
+        const identityForm = document.getElementById('identity-form');
+        
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const currentQuestionNum = document.getElementById('current-question-num');
+        const totalQuestions = document.getElementById('total-questions');
+        const questionNav = document.getElementById('question-nav');
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            totalQuestions.textContent = questions.length;
+            
+            // Handle form submission
+            identityForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                startExam();
+            });
+
+            // Handle navigation buttons
+            prevBtn.addEventListener('click', () => navigateTo(currentQuestionIndex - 1));
+            nextBtn.addEventListener('click', () => navigateTo(currentQuestionIndex + 1));
+            submitBtn.addEventListener('click', finishExam);
+            
+            // Handle review buttons
+            document.getElementById('review-btn').addEventListener('click', showReview);
+            document.getElementById('back-to-result-btn').addEventListener('click', () => {
+                reviewSection.classList.add('hidden');
+                resultSection.classList.remove('hidden');
+                // Scroll to top
+                document.getElementById('main-content').scrollTop = 0;
+            });
+        });
+
+        function startExam() {
+            // Get user data
+            currentUser.nama = document.getElementById('nama').value.trim();
+            currentUser.nim = document.getElementById('nim').value.trim();
+            currentUser.kelas = document.getElementById('kelas').value.trim();
+            
+            // Validate (HTML5 required attribute handles basic validation, but double checking here)
+            if(!currentUser.nama || !currentUser.nim || !currentUser.kelas) return;
+
+            // Set user info display
+            document.getElementById('user-info-display').textContent = `${currentUser.nama} (${currentUser.nim}) - ${currentUser.kelas}`;
+            
+            // Hide identity, show quiz
+            identitySection.classList.add('hidden');
+            quizSection.classList.remove('hidden');
+            
+            // Scroll to top
+            document.getElementById('main-content').scrollTop = 0;
+
+            // Generate Navigation Grid
+            generateQuestionNav();
+            
+            // Load first question
+            loadQuestion(0);
+        }
+
+        function generateQuestionNav() {
+            questionNav.innerHTML = '';
+            for (let i = 0; i < questions.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = `w-8 h-8 md:w-10 md:h-10 text-xs md:text-sm font-medium rounded border border-gray-300 transition hover:bg-gray-100 flex items-center justify-center`;
+                btn.textContent = i + 1;
+                btn.id = `nav-btn-${i}`;
+                btn.onclick = () => navigateTo(i);
+                questionNav.appendChild(btn);
+            }
+            updateNavStyles();
+        }
+
+        function loadQuestion(index) {
+            currentQuestionIndex = index;
+            const q = questions[index];
+            
+            // Update UI
+            currentQuestionNum.textContent = index + 1;
+            questionText.textContent = `${index + 1}. ${q.question}`;
+            
+            // Clear options
+            optionsContainer.innerHTML = '';
+            
+            // Render options
+            q.options.forEach((opt, optIndex) => {
+                const isSelected = userAnswers[index] === optIndex;
+                
+                const optionDiv = document.createElement('div');
+                optionDiv.className = `p-4 border rounded-lg cursor-pointer transition ${isSelected ? 'bg-indigo-50 border-indigo-500' : 'bg-white border-gray-200 hover:bg-gray-50'}`;
+                optionDiv.onclick = () => selectOption(index, optIndex);
+                
+                const flexDiv = document.createElement('div');
+                flexDiv.className = 'flex items-center';
+                
+                const radio = document.createElement('div');
+                radio.className = `w-5 h-5 rounded-full border mr-3 flex items-center justify-center ${isSelected ? 'border-indigo-600' : 'border-gray-400'}`;
+                
+                if (isSelected) {
+                    const innerDot = document.createElement('div');
+                    innerDot.className = 'w-2.5 h-2.5 bg-indigo-600 rounded-full';
+                    radio.appendChild(innerDot);
+                }
+                
+                const label = document.createElement('span');
+                label.className = `text-gray-700 ${isSelected ? 'font-medium' : ''}`;
+                label.textContent = opt;
+                
+                flexDiv.appendChild(radio);
+                flexDiv.appendChild(label);
+                optionDiv.appendChild(flexDiv);
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Update Buttons
+            prevBtn.classList.toggle('hidden', index === 0);
+            
+            if (index === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+            
+            updateNavStyles();
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            userAnswers[questionIndex] = optionIndex;
+            loadQuestion(questionIndex); // Re-render to show selection
+            
+            // Automatically go to next question if not the last one, after a slight delay
+            if (questionIndex < questions.length - 1) {
+                setTimeout(() => {
+                    navigateTo(questionIndex + 1);
+                }, 300);
+            }
+        }
+
+        function navigateTo(index) {
+            if (index >= 0 && index < questions.length) {
+                loadQuestion(index);
+                // Scroll slightly up so question is visible
+                document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function updateNavStyles() {
+            for (let i = 0; i < questions.length; i++) {
+                const btn = document.getElementById(`nav-btn-${i}`);
+                if (!btn) continue;
+                
+                // Reset classes
+                btn.className = `w-8 h-8 md:w-10 md:h-10 text-xs md:text-sm font-medium rounded border transition flex items-center justify-center cursor-pointer`;
+                
+                if (i === currentQuestionIndex) {
+                    // Current question
+                    btn.classList.add('ring-2', 'ring-indigo-500', 'ring-offset-1', 'border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+                } else if (userAnswers[i] !== null) {
+                    // Answered
+                    btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+                } else {
+                    // Unanswered
+                    btn.classList.add('bg-white', 'text-gray-600', 'border-gray-300', 'hover:bg-gray-100');
+                }
+            }
+        }
+
+        function finishExam() {
+            // Check for unanswered questions
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                const confirmSubmit = window.confirm(`Anda masih memiliki ${unanswered} soal yang belum dijawab. Yakin ingin menyelesaikan ujian?`);
+                if (!confirmSubmit) return;
+            }
+
+            calculateScore();
+        }
+
+        function calculateScore() {
+            let correct = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].answer) {
+                    correct++;
+                }
+            });
+
+            const score = (correct / questions.length) * 100;
+            const wrong = questions.length - correct;
+
+            // Update UI
+            document.getElementById('result-user-info').textContent = `${currentUser.nama} | ${currentUser.nim} | Kelas ${currentUser.kelas}`;
+            
+            // Animate score
+            animateValue("final-score", 0, Math.round(score), 1000);
+            
+            document.getElementById('score-details').textContent = `Jawaban Benar: ${correct} | Salah/Kosong: ${wrong}`;
+
+            // Switch views
+            quizSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+            
+            // Scroll to top
+            document.getElementById('main-content').scrollTop = 0;
+            
+            // Prepare review section
+            generateReview();
+        }
+
+        function animateValue(id, start, end, duration) {
+            if (start === end) {
+                document.getElementById(id).innerHTML = end;
+                return;
+            }
+            var range = end - start;
+            var current = start;
+            var increment = end > start? 1 : -1;
+            var stepTime = Math.abs(Math.floor(duration / range));
+            var obj = document.getElementById(id);
+            var timer = setInterval(function() {
+                current += increment;
+                obj.innerHTML = current;
+                if (current == end) {
+                    clearInterval(timer);
+                }
+            }, stepTime);
+        }
+
+        function generateReview() {
+            const container = document.getElementById('review-container');
+            container.innerHTML = '';
+
+            questions.forEach((q, qIndex) => {
+                const userAnswerIndex = userAnswers[qIndex];
+                const isCorrect = userAnswerIndex === q.answer;
+                const isUnanswered = userAnswerIndex === null;
+
+                const card = document.createElement('div');
+                card.className = `p-5 border rounded-xl shadow-sm ${isCorrect ? 'border-green-200 bg-green-50' : (isUnanswered ? 'border-yellow-200 bg-yellow-50' : 'border-red-200 bg-red-50')}`;
+
+                // Header status
+                const statusBadge = document.createElement('div');
+                statusBadge.className = `inline-block px-3 py-1 rounded-full text-xs font-bold mb-3 ${isCorrect ? 'bg-green-200 text-green-800' : (isUnanswered ? 'bg-yellow-200 text-yellow-800' : 'bg-red-200 text-red-800')}`;
+                statusBadge.textContent = isCorrect ? 'Benar' : (isUnanswered ? 'Tidak Dijawab' : 'Salah');
+
+                const questionText = document.createElement('h3');
+                questionText.className = 'font-semibold text-gray-800 mb-4';
+                questionText.textContent = `${qIndex + 1}. ${q.question}`;
+
+                const optionsListDiv = document.createElement('div');
+                optionsListDiv.className = 'space-y-2 text-sm';
+
+                q.options.forEach((opt, oIndex) => {
+                    const isActualAnswer = oIndex === q.answer;
+                    const isUserChoice = oIndex === userAnswerIndex;
+
+                    const optRow = document.createElement('div');
+                    optRow.className = 'flex items-start p-2 rounded';
+                    
+                    let icon = '<span class="w-5 h-5 inline-block mr-2"></span>'; // spacer
+                    let bgClass = '';
+                    let textClass = 'text-gray-600';
+
+                    if (isActualAnswer) {
+                        bgClass = 'bg-green-100 border border-green-300';
+                        textClass = 'text-green-800 font-medium';
+                        icon = `<svg class="w-5 h-5 text-green-600 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                    } else if (isUserChoice && !isCorrect) {
+                        bgClass = 'bg-red-100 border border-red-300';
+                        textClass = 'text-red-800 line-through';
+                        icon = `<svg class="w-5 h-5 text-red-600 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                    }
+
+                    optRow.className += ` ${bgClass}`;
+                    optRow.innerHTML = `${icon} <span class="${textClass}">${opt}</span>`;
+                    optionsListDiv.appendChild(optRow);
+                });
+
+                card.appendChild(statusBadge);
+                card.appendChild(questionText);
+                card.appendChild(optionsListDiv);
+                container.appendChild(card);
+            });
+        }
+
+        function showReview() {
+            resultSection.classList.add('hidden');
+            reviewSection.classList.remove('hidden');
+            document.getElementById('main-content').scrollTop = 0;
+        }
+
+    </script>
+</body>
+</html>
